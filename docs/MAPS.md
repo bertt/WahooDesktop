@@ -25,7 +25,7 @@ What is known about how an ELEMNT stores and receives maps. Most of this is reve
 
 ## File formats
 
-- `*.map.lzma` is an LZMA-alone stream: props byte `5d`, a dictionary size field and an unknown-size marker `ff ff ff ff ff ff ff ff`. The dictionary field is `00 00 00 04` (64 MB) in v12 but `00 00 80 00` (8 MB) in v17, v18, v21 and v23, so validate on `5d` plus the marker, not the full header. Decompressed it is a [Mapsforge binary map](https://github.com/mapsforge/mapsforge/blob/master/docs/Specification-Binary-Map-File.md); the header starts with `mapsforge binary OSM`. The firmware also references `mapsforge.org/renderTheme`.
+- `*.map.lzma` is an LZMA-alone stream: props byte `5d`, a dictionary size field and an unknown-size marker `ff ff ff ff ff ff ff ff`. The dictionary field is `00 00 00 04` (64 MB) in v12 but `00 00 80 00` (8 MB) in v17, v18, v21, v23 and v24, so validate on `5d` plus the marker, not the full header. Decompressed it is a [Mapsforge binary map](https://github.com/mapsforge/mapsforge/blob/master/docs/Specification-Binary-Map-File.md); the header starts with `mapsforge binary OSM`. The firmware also references `mapsforge.org/renderTheme`.
 - Tiles are about 0.3 kB (almost empty ocean) up to roughly 45 MB; a typical land tile is 2-15 MB.
 
 ### Tile maths
@@ -70,11 +70,11 @@ The bucket root is not listable, but the objects below it **are readable without
 | One base-map tile (zoom 8) | `https://cdn.wahooligan.com/wahoo-maps/<version>/tiles/8/<x>/<y>.map.lzma` |
 
 ```
-curl -O https://cdn.wahooligan.com/wahoo-maps/23/mappack-gzip.json.gz           # 200, pack list of v23 (~0.7 MB)
+curl -O https://cdn.wahooligan.com/wahoo-maps/24/mappack-gzip.json.gz           # 200, pack list of v24 (~0.7 MB)
 curl -O https://cdn.wahooligan.com/wahoo-maps/18/mappack-gzip.json.gz           # 200, pack list of v18
 curl -I https://cdn.wahooligan.com/wahoo-maps/18/tiles/8/131/83.map.lzma        # 200, Content-Length, Last-Modified, ETag
-curl -I https://cdn.wahooligan.com/wahoo-maps/23/tiles/8/131/83.map.lzma        # 200, newest build of the same tile
-curl -O https://cdn.wahooligan.com/wahoo-maps/23/tiles/8/131/83.map.lzma        # 200, downloads the tile (~7.6 MB)
+curl -I https://cdn.wahooligan.com/wahoo-maps/24/tiles/8/131/83.map.lzma        # 200, newest build of the same tile
+curl -O https://cdn.wahooligan.com/wahoo-maps/24/tiles/8/131/83.map.lzma        # 200, downloads the tile (~7.6 MB)
 ```
 
 The tile on the device is the same file as on the CDN: tile 131/83 on a BOLT2 (version 18) is 6,200,765 bytes, exactly the `Content-Length` of `.../18/tiles/8/131/83.map.lzma`.
@@ -83,7 +83,7 @@ The ELEMNT app downloads the pack list as `<version>/mappack-gzip.json.gz` for t
 
 ### Map versions
 
-Versions are whole-world releases. Probing `<version>/mappack-gzip.json.gz` (October 2026) found these (the `created_date` is inside the JSON):
+Versions are whole-world releases. Probing `<version>/mappack-gzip.json.gz` (December 2026) found these (the `created_date` is inside the JSON):
 
 | Version | Created | Notes |
 | --- | --- | --- |
@@ -96,7 +96,8 @@ Versions are whole-world releases. Probing `<version>/mappack-gzip.json.gz` (Oct
 | 18 | 2023-08-10 | bundled with app 1.77.5.2 |
 | 20 | 2026-04-28 | |
 | 21 | 2025-11-24 | |
-| 23 | 2026-10-21 | newest found |
+| 23 | 2026-10-21 | |
+| 24 | 2026-12-09 | newest found |
 
 Other version numbers are not published. The dates of 20 and 21 are out of order as published; treat the numbers, not the dates, as the ordering.
 
@@ -110,10 +111,11 @@ Each tile can differ per version. Example, NL tile 131/83:
 | 20 | 6.7 MB | 2024-09-09 |
 | 21 | 7.3 MB | 2025-11-24 |
 | 23 | 7.6 MB | 2026-10-21 |
+| 24 | 7.6 MB | 2026-12-09 |
 
 ### Tile pack list format
 
-`mappack-gzip.json` is an object with `version`, `created_date`, `size`, `enhanced_size` and `tile_packs`. Packs are nested (continent, country, region) through `sub_packs`. Each pack has `id`, `name`, `size`, `enhanced_size`, `hidden`, `allow_download_all` and `tile_sets`; a tile set has `zoom` (8), `tile_coordinates` (`[x, y]` pairs). Version 23 holds 407 packs.
+`mappack-gzip.json` is an object with `version`, `created_date`, `size`, `enhanced_size` and `tile_packs`. Packs are nested (continent, country, region) through `sub_packs`. Each pack has `id`, `name`, `size`, `enhanced_size`, `hidden`, `allow_download_all` and `tile_sets`; a tile set has `zoom` (8), `tile_coordinates` (`[x, y]` pairs).
 
 The ids in the device's `tilepack-versions.json` resolve through this list. On the tested BOLT2: 127 = Europe > Belgium, 156 = Europe > Netherlands, 166 = Europe > Spain, 251 = United States > Pennsylvania, and 372-384 = the Canadian provinces and territories (Alberta to Yukon).
 
@@ -126,7 +128,7 @@ Yes: compare the version on the device with the newest version on the CDN.
 
 Wahoo Desktop does this: the Maps tab has a **Map updates** card, and `wahoo_cli map-updates [--tile x/y]` prints the same information (needs internet). See [docs/CLI.md](CLI.md). The newest version is found by probing the next 25 version numbers after the newest installed one.
 
-Caveats: the check shows that a newer build *exists*; whether the device would pick it up automatically is up to the ELEMNT app. A new version may be larger (v23 packs are about 70 % bigger than v12), so check free space first.
+Caveats: the check shows that a newer build *exists*; whether the device would pick it up automatically is up to the ELEMNT app. A new version may be larger (recent packs are substantially bigger than v12), so check free space first.
 
 The device itself fetches tile packs over WiFi, triggered by the phone app over Bluetooth LE.
 
@@ -137,8 +139,8 @@ Do not hammer the CDN: the check issues a few dozen small requests at most.
 `tools/geojson.js` builds a GeoJSON of the whole tile grid, one square polygon per zoom-8 tile, with the CDN download links as attributes. It downloads the pack lists of the chosen versions (6 small requests) and needs only Node 18+, not a device:
 
 ```
-node tools/geojson.js wahoo-map-tiles.geojson            # versions 12,17,18,20,21,23 (default)
-node tools/geojson.js tiles.geojson 18,23                # choose versions
+node tools/geojson.js wahoo-map-tiles.geojson            # versions 12,17,18,20,21,23,24 (default)
+node tools/geojson.js tiles.geojson 18,24                # choose versions
 ```
 
 The default output is about 29,000 features and 24 MB, so it is not committed (`*.geojson` is git-ignored). Attributes per tile:
@@ -146,7 +148,7 @@ The default output is about 29,000 features and 24 MB, so it is not committed (`
 | Attribute | Example |
 | --- | --- |
 | `x`, `y`, `zoom` | `131`, `83`, `8` |
-| `latest_version`, `versions` | `23`, `12,17,18,20,21,23` |
+| `latest_version`, `versions` | `24`, `12,17,18,20,21,23,24` |
 | `packs` | `Europe > Netherlands` (packs of the latest version that contain the tile) |
 | `url_v<version>` | `https://cdn.wahooligan.com/wahoo-maps/18/tiles/8/131/83.map.lzma` |
 | `url_latest` | same as the `url_v` of the latest version |

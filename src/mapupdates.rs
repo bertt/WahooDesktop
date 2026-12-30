@@ -119,7 +119,7 @@ pub(crate) fn overlay_markers(installed: &mut BTreeMap<u64, u32>, list: &Value, 
 }
 
 /// Map versions known to exist; others are found by probing `newest..=newest + PROBE_AHEAD`.
-const KNOWN_VERSIONS: [u32; 14] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 17, 18, 20, 21];
+const KNOWN_VERSIONS: [u32; 16] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 17, 18, 20, 21, 23, 24];
 
 /// Published map versions (ascending): the known ones plus a probe above the newest installed one.
 /// The result is cached for an hour (about 40 HEAD requests, done in parallel).

@@ -7,7 +7,7 @@ const zlib = require("zlib");
 
 const CDN = "https://cdn.wahooligan.com/wahoo-maps";
 const out = process.argv[2] || "wahoo-map-tiles.geojson";
-const versions = (process.argv[3] || "12,17,18,20,21,23").split(",").map(Number);
+const versions = (process.argv[3] || "12,17,18,20,21,23,24").split(",").map(Number);
 
 async function mappack(v) {
   const res = await fetch(`${CDN}/${v}/mappack-gzip.json.gz`);
